@@ -1,7 +1,7 @@
 # Dragon Throne: Battle of Red Cliffs (Object Software, Strategy First, 2002) on Windows 11: notes
 
 Goal: the original game runs on Windows 10/11 from a folder, no installer, no CD, never writes to Windows (registry,
-VirtualStore), English or Traditional Chinese at the player's choice. Route: our own `ddraw.dll` next to the game exe,
+VirtualStore), English, Italian or Traditional Chinese at the player's choice. Route: our own `ddraw.dll` next to the game exe,
 taken from the Fate of the Dragon port (`../tre regni port`, same engine, same family as `../gatto topo port`).
 
 Dragon Throne is the sequel of Fate of the Dragon (Italian: *I Tre Regni*): same engine, different exe
@@ -30,6 +30,16 @@ decomp\AdSanguo.exe -scriptPath tools\ghidra -postScript ExportDecomp.java decom
   `ChineseTaiwan\DIALOG\*.mp3`: byte-identical to the English ones, plus `noice.mp3`.
 - `Video\English\` = `Video\ChineseTaiwan\`: `StrategyFirst.avi` (Cinepak 640x480 15 fps), `gpmom.avi` and
   `Fod.avi` (Indeo 5, 640x300, 24 fps), all with PCM sound.
+
+Italian: not on this disc (the Italian edition was *I Tre Regni II - La Battaglia di Red Cliffs*, 2002). The current
+digital edition (Epic Games Store, 2026) has `DATA\Italian.tib/.txd/.txs` (plus French, German, Spanish, Polish,
+Russian); `tools/build.py` takes them from `deps\italian\`. That edition's exe is our build (same time stamp
+0x3c7dee66) with 2 code bytes changed by its publisher (0x4884fa nops and 0x4885dd `je`→`jmp`, next to the CD
+check), an immediate at 0x51ed6a and resources; its English and Chinese text and `Res565` are identical to the
+disc, its fonts change about 25 glyphs (not the Italian accented letters, which the disc fonts have: verified on
+screen). Text files are UTF-16. The movies of this game have no subtitles (FUN_0053d530 only times the movie), so
+Fate of the Dragon's subtitle fix is not needed. Its launcher sets HKLM `language` (ENGLISH, ITALIAN, ...): the
+exe's table has ITALIAN at index 17.
 - `_AutoRun\`: the autorun's own texts in 11 languages (not the game's). No Italian game text exists on this disc.
 
 ### The cabinets (file groups)
@@ -82,7 +92,7 @@ Patches (`game.c`, only for time stamp 0x3c7dee66 at image base 0x400000, origin
 | 0x4882a0 | `sub esp,0x214` → `mov eax,1; ret` | FUN_004882a0, the CD locator: a random one of `d:\YAMF.AFP`, `CMAL`, `WLMM`, `AMAK` (if 0x708a00), then every CD drive for `autorun.inf` ObjectKey = the company key; when not found it returns 0 for English (1 for the others). Its other effect, the movie path on the disc, only happens without InstallType Maximum. Called at start (result ignored) and by 0x567d33, 0x5681e4 |
 | 0x4877a9 | `jne` → `jmp` | the main loop FUN_00487770 runs the game (FUN_00488d60, display mode included) only while 0x7714dc is set, by WM_ACTIVATE/WM_ACTIVATEAPP (FUN_004cb910: `DAT_007714dc = wParam`); otherwise `WaitMessage`. A window not activated at start (a test run, or a click elsewhere while it starts) stayed black for ever. Probably the cause of Fate of the Dragon's "hung once at start" too |
 
-Registry: every key is virtual (`game.c`): Language (`[game] language`: `en` → ENGLISH, `zh` → CHINESETAIWAN),
+Registry: every key is virtual (`game.c`): Language (`[game] language`: `en` → ENGLISH, `zh` → CHINESETAIWAN, `it` → ITALIAN),
 InstallType `Maximum`, Path, Exec; the rest goes to `[registry]` of `DragonThrone.ini`.
 
 Languages: both text sets live side by side in `DATA\`; the Language value picks one. Voices and movies are shared.

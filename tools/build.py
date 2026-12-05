@@ -7,8 +7,8 @@ InstallShield 6 cabinets with tools/is6cab.py into extracted/cab/<file group>.
 
 Layout, as the installer's "Maximum" setup leaves it: the exe from the disc root (as DragonThroneGame.exe); the "Data" file group (DATA, LEVS,
 SCNS, Face, Mfx.dll, game state files); the "Res565" group's Res\ (pictures for 16-bit RGB565 displays, which is
-what our ddraw.dll offers); the text of both languages in DATA\ (English, Traditional Chinese: the registry value
-Language picks one); the voices in Dialog\ and the movies in DATA\ (the same for both languages). Files already in the
+what our ddraw.dll offers); the text of every language in DATA\ (English, Traditional Chinese, and Italian from
+deps\italian: the registry value Language picks one); the voices in Dialog\ and the movies in DATA\ (the same for both languages). Files already in the
 folder that are not ours (settings, saves, logs) are kept; files are rewritten only when their size or date differs.
 """
 import argparse
@@ -32,6 +32,11 @@ OURS = [
     (os.path.join(ROOT, 'docs', 'README-Revived.txt'), 'README-Revived.txt'),
     (os.path.join(ROOT, 'wrapper', 'DragonThrone.ini'), 'DragonThrone.ini'),  # only when missing
     (os.path.join(ROOT, 'deps', 'Ir50_32.dll'), 'Ir50_32.dll'),
+    # the Italian text is not on the US disc: it comes from the game's current digital edition, which reads the
+    # same files (deps\italian, the three DATA\ITALIAN.* files of an installed copy)
+    (os.path.join(ROOT, 'deps', 'italian', 'Italian.tib'), 'DATA\\ITALIAN.TIB'),
+    (os.path.join(ROOT, 'deps', 'italian', 'Italian.txd'), 'DATA\\ITALIAN.TXD'),
+    (os.path.join(ROOT, 'deps', 'italian', 'Italian.txs'), 'DATA\\ITALIAN.TXS'),
 ]
 
 

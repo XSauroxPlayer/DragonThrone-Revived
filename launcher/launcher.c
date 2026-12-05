@@ -1,7 +1,7 @@
 /* DragonThrone.exe: picks the language and starts DragonThroneGame.exe (the original AdSanguo.exe, renamed: see
    README.md, "What it fixes"), which our ddraw.dll then plays in it.
 
-   DragonThrone.exe [--lang en|zh] [--ask] [game arguments...]
+   DragonThrone.exe [--lang en|it|zh] [--ask] [game arguments...]
    The language goes to DragonThrone.ini, [game] language; ddraw.dll then gives it to the game (the registry
    value Language). The window is shown while [launcher] ask=1; its "don't ask again" box sets ask=0 (--ask
    shows it anyway; ask=1 in the ini brings it back). Arguments it does not know are passed to the game. */
@@ -15,7 +15,7 @@
 #define ID_DONT_ASK 120
 
 static const struct { const char *code; const wchar_t *name; } g_langs[] = {
-    { "en", L"English" }, { "zh", L"繁體中文" },
+    { "en", L"English" }, { "it", L"Italiano" }, { "zh", L"繁體中文" },
 };
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
 static int g_choice = -1;
@@ -97,11 +97,11 @@ static int ask(HINSTANCE inst, int last)
     HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"Dragon Throne: Battle of Red Cliffs", style,
                                 (GetSystemMetrics(SM_CXSCREEN) - w) / 2, (GetSystemMetrics(SM_CYSCREEN) - h) / 2, w, h,
                                 NULL, NULL, inst, NULL);
-    child(hwnd, L"STATIC", L"Language · 語言", SS_CENTER, 10, 20, 490, 26, 0, g_title, dpi);
+    child(hwnd, L"STATIC", L"Language · Lingua · 語言", SS_CENTER, 10, 20, 490, 26, 0, g_title, dpi);
     for (int i = 0; i < ARRAYSIZE(g_langs); i++)
         child(hwnd, L"BUTTON", g_langs[i].name, (i == last ? BS_DEFPUSHBUTTON : BS_PUSHBUTTON) | WS_TABSTOP,
-              110 + i * 150, 60, 140, 48, ID_LANG + i, g_big, dpi);
-    child(hwnd, L"BUTTON", L"Don't ask again · 不再詢問", BS_AUTOCHECKBOX | WS_TABSTOP,
+              (510 - (ARRAYSIZE(g_langs) * 150 - 10)) / 2 + i * 150, 60, 140, 48, ID_LANG + i, g_big, dpi);
+    child(hwnd, L"BUTTON", L"Don't ask again · Non chiedere più · 不再詢問", BS_AUTOCHECKBOX | WS_TABSTOP,
           35, 130, 440, 24, ID_DONT_ASK, g_font, dpi);
     SetFocus(GetDlgItem(hwnd, ID_LANG + (last >= 0 ? last : 0)));
     ShowWindow(hwnd, SW_SHOWNORMAL);

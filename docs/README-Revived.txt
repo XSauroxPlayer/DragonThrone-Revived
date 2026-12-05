@@ -2,7 +2,7 @@ DRAGON THRONE: BATTLE OF RED CLIFFS - REVIVED
 https://github.com/XSauroxPlayer/DragonThrone-Revived
 Support / Supporto: https://ko-fi.com/xsauroxplayer
 
-Dragon Throne: Battle of Red Cliffs (Object Software / Strategy First 2002), English and Traditional Chinese,
+Dragon Throne: Battle of Red Cliffs (Object Software / Strategy First 2002), English, Italian and Traditional Chinese,
 for Windows 10 and 11. No installation and no CD needed: run DragonThrone.exe and choose the language.
 "Don't ask again" skips the choice; DragonThrone.exe --ask brings it back.
 
@@ -13,7 +13,7 @@ Keep this folder somewhere you can write to (not Program Files): settings and ca
 Nothing is written to Windows or its registry.
 
 Settings: DragonThrone.ini (open it with Notepad)
-  language=en          the language (en or zh)
+  language=en          the language (en, it or zh)
   mode=window          start in a window instead of full screen
   filter=smooth        smooth pixels instead of sharp ones
   integer_scale=1      only whole multiples of the picture (black borders around it)
@@ -25,8 +25,8 @@ Dragon Throne and its data belong to their rights holders.
 
 ----------------------------------------------------------------------------------------------------
 
-Dragon Throne: Battle of Red Cliffs (Object Software / Strategy First 2002), in inglese e in cinese
-tradizionale, per Windows 10 e 11. Nessuna installazione e nessun CD: avvia DragonThrone.exe e scegli la lingua.
+Dragon Throne: Battle of Red Cliffs (Object Software / Strategy First 2002), in inglese, in italiano e in
+cinese tradizionale, per Windows 10 e 11. Nessuna installazione e nessun CD: avvia DragonThrone.exe e scegli la lingua.
 "Don't ask again" salta la scelta; DragonThrone.exe --ask la fa tornare.
 
 Il gioco va a schermo intero alla grandezza del monitor, con le proporzioni 4:3 originali e i pixel netti
@@ -36,7 +36,7 @@ Tieni questa cartella in un posto dove si può scrivere (non in Programmi): impo
 Non viene scritto niente in Windows né nel suo registro.
 
 Impostazioni: DragonThrone.ini (aprilo con il Blocco note)
-  language=en          la lingua (en o zh)
+  language=en          la lingua (en, it o zh)
   mode=window          parti in una finestra invece che a schermo intero
   filter=smooth        pixel sfumati invece che netti
   integer_scale=1      solo multipli interi dell'immagine (bordi neri intorno)

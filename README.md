@@ -7,7 +7,7 @@
 ![The first Wu mission](docs/screenshot.png)
 
 **Dragon Throne: Battle of Red Cliffs** (Object Software, published by Strategy First in 2002), the real-time
-strategy sequel to Fate of the Dragon, running on Windows 10 and 11 in English or Traditional Chinese. On today's
+strategy sequel to Fate of the Dragon, running on Windows 10 and 11 in English, Italian or Traditional Chinese. On today's
 Windows the game stops at its DirectX and CD checks, Windows itself asks administrator rights for it, its DirectDraw
 640x480 to 1024x768 16-bit screens are no longer offered and its Indeo 5 movies have no codec. This project gives it
 its own `ddraw.dll`, which fixes all of this without installing anything.
@@ -17,7 +17,7 @@ The game's files are unchanged. The fix is a DLL next to them, a small launcher 
 ## Play
 
 1. Download `DragonThrone-Revived.zip` from the [Releases](../../releases) page and unzip it.
-2. Run `Dragon Throne\DragonThrone.exe` and choose **English** or **繁體中文** (Traditional Chinese).
+2. Run `Dragon Throne\DragonThrone.exe` and choose **English**, **Italiano** or **繁體中文** (Traditional Chinese).
 
 You don't need to install anything, mount an image or have the CD. Tick "Don't ask again" to skip the choice;
 `DragonThrone.exe --ask` brings it back.
@@ -48,8 +48,9 @@ to a window and back. Keep the folder somewhere you can write to (not Program Fi
   the volume mixer. Those mixer calls are now ignored.
 - **Registry.** The game read its install path and language from `HKLM`. The DLL answers those reads itself, and
   what the game writes goes to `[registry]` in `DragonThrone.ini`. Nothing is written to the Windows registry.
-- **Languages.** The disc has English and Traditional Chinese text (the voices and movies are the same). Both are
-  in the folder and the launcher picks one.
+- **Languages.** The disc has English and Traditional Chinese text (the voices and movies are the same). The
+  Italian text of the game's Italian edition comes from its current digital edition, which uses the same files. All
+  three are in the folder and the launcher picks one.
 
 ## Settings
 
@@ -57,7 +58,7 @@ to a window and back. Keep the folder somewhere you can write to (not Program Fi
 
 | Section | Key | Values (default first) | Effect |
 | --- | --- | --- | --- |
-| `[game]` | `language` | `en`, `zh` | the language (the launcher writes it) |
+| `[game]` | `language` | `en`, `it`, `zh` | the language (the launcher writes it) |
 | `[launcher]` | `ask` | `1`, `0` | the launcher asks the language at every start |
 | `[display]` | `mode` | `fullscreen`, `window` | fullscreen is a borderless window covering the monitor |
 | `[display]` | `filter` | `sharp`, `smooth`, `nearest` | scaling: crisp even pixels, bilinear, or plain pixel repetition |
@@ -76,6 +77,8 @@ repository:
   cabinets with `tools\is6cab.py`. See `NOTES.md` for what comes from where.
 - `deps\Ir50_32.dll`: the Indeo 5.04 video codec, which many games of the time carried on their discs. The release
   zip includes it, so the game plays with nothing else installed; the build stops if it is missing.
+- `deps\italian\Italian.tib`, `Italian.txd`, `Italian.txs`: the Italian text, from the `DATA` folder of an
+  installed digital copy of the game (Epic Games Store). The build stops if they are missing.
 
 ```
 powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1
@@ -109,7 +112,7 @@ Environment variables read by `ddraw.dll`:
 
 | Variable | Effect |
 | --- | --- |
-| `DT_LANGUAGE=en\|zh` | language, overrides `[game] language` |
+| `DT_LANGUAGE=en\|it\|zh` | language, overrides `[game] language` |
 | `DT_MODE=window\|fullscreen` | overrides `[display] mode` |
 | `DT_CAPTURE=0\|1` | overrides `[mouse] capture` |
 | `DT_LOG_LEVEL=n` | log level, overrides `[debug] log`; 2 adds screen update statistics every 2 s |

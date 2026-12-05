@@ -4,8 +4,9 @@
      Expansion\1.00.000: Language, InstallType, Path) and MFC keeps its profile in HKCU. Every key the game opens or
      creates is virtual: the install values come from our ini ([game] language) and the game folder, anything else
      the game writes goes to [registry] of DragonThrone.ini. Windows' registry is never touched.
-   - Languages: English or Traditional Chinese. Only the text differs (DATA\ENGLISH.* and DATA\CHINESETAIWAN.*, side
-     by side in DATA\): the registry value Language picks it. Voices and movies are the same for both.
+   - Languages: English, Traditional Chinese or Italian. Only the text differs (DATA\ENGLISH.*, DATA\CHINESETAIWAN.*
+     and DATA\ITALIAN.*, side by side in DATA\): the registry value Language picks it (the exe knows ITALIAN, index
+     17). Voices and movies are the same for all; the movies have no subtitles in this game.
    - DirectX check (0x471340): the game asks Windows' DirectDraw, DirectInput and Direct3D 8 for "exactly DirectX
      8.0"; it is answered "yes". CD check (0x4882a0): answers "disc found".
    - Videos: Indeo 5 (IV50), which Windows 10/11 no longer has: Ir50_32.dll next to the game is registered for this
@@ -21,10 +22,10 @@
 #include <stdlib.h>
 
 static char g_dir[MAX_PATH], g_ini[MAX_PATH]; /* g_dir without trailing backslash */
-static char g_lang[8];                       /* en, zh */
+static char g_lang[8];                       /* en, zh, it */
 
 static const struct { const char *code, *name; } langs[] = {
-    { "en", "ENGLISH" }, { "zh", "CHINESETAIWAN" },
+    { "en", "ENGLISH" }, { "zh", "CHINESETAIWAN" }, { "it", "ITALIAN" },
 };
 
 static const char *lang_name(void)
