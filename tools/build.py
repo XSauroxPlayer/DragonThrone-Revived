@@ -7,8 +7,10 @@ InstallShield 6 cabinets with tools/is6cab.py into extracted/cab/<file group>.
 
 Layout, as the installer's "Maximum" setup leaves it: the exe from the disc root (as DragonThroneGame.exe); the "Data" file group (DATA, LEVS,
 SCNS, Face, Mfx.dll, game state files); the "Res565" group's Res\ (pictures for 16-bit RGB565 displays, which is
-what our ddraw.dll offers); the text of every language in DATA\ (English, Traditional Chinese, and Italian from
-deps\italian: the registry value Language picks one); the voices in Dialog\ and the movies in DATA\ (the same for both languages). Files already in the
+what our ddraw.dll offers); the text of every language in DATA\ (English and Traditional Chinese from the disc,
+Italian, French, German, Spanish, Polish and Russian from deps\epic: the registry value Language picks one) and the
+digital edition's two font sets in DATA\BASE and DATA\RUSSIAN (ddraw.dll picks the set for the language); the voices
+in Dialog\ and the movies in DATA\ (the same for every language). Files already in the
 folder that are not ours (settings, saves, logs) are kept; files are rewritten only when their size or date differs.
 """
 import argparse
@@ -32,11 +34,14 @@ OURS = [
     (os.path.join(ROOT, 'docs', 'README-Revived.txt'), 'README-Revived.txt'),
     (os.path.join(ROOT, 'wrapper', 'DragonThrone.ini'), 'DragonThrone.ini'),  # only when missing
     (os.path.join(ROOT, 'deps', 'Ir50_32.dll'), 'Ir50_32.dll'),
-    # the Italian text is not on the US disc: it comes from the game's current digital edition, which reads the
-    # same files (deps\italian, the three DATA\ITALIAN.* files of an installed copy)
-    (os.path.join(ROOT, 'deps', 'italian', 'Italian.tib'), 'DATA\\ITALIAN.TIB'),
-    (os.path.join(ROOT, 'deps', 'italian', 'Italian.txd'), 'DATA\\ITALIAN.TXD'),
-    (os.path.join(ROOT, 'deps', 'italian', 'Italian.txs'), 'DATA\\ITALIAN.TXS'),
+    # The other languages are not on the US disc: they come from the game's current digital edition (Epic Games
+    # Store), which reads the same files. deps\epic\text: its DATA\<language>.tib/.txd/.txs; deps\epic\fonts-base
+    # and fonts-russian: the DATA\*.fnt of its two language packs, base.zoomplatform and russian.zoomplatform (zip).
+    # Polish needs the base fonts (Polish letters in place of some Latin-1 ones), Russian its own (Cyrillic).
+] + [(os.path.join(ROOT, 'deps', 'epic', 'text', f'{lang}.{ext}'), os.path.join('DATA', f'{lang}.{ext}'))
+     for lang in ('ITALIAN', 'FRENCH', 'GERMAN', 'SPANISH', 'POLISH', 'RUSSIAN') for ext in ('TIB', 'TXD', 'TXS')
+] + [(os.path.join(ROOT, 'deps', 'epic', 'fonts-' + fonts.lower(), f), os.path.join('DATA', fonts, f))
+     for fonts in ('BASE', 'RUSSIAN') for f in ('16Point.fnt', '20Point.fnt', '24Point.fnt')
 ]
 
 
@@ -78,7 +83,7 @@ def main():
     plan = [('DragonThroneGame.exe', os.path.join(DISC, 'AdSanguo.exe'))]
     plan += files(os.path.join(CAB, 'Data'))
     plan += files(os.path.join(CAB, 'Res565'))
-    # text: both languages side by side (the fonts are the shared ones)
+    # text: English and Chinese side by side (the fonts are the shared ones)
     plan += [('DATA\\' + f.upper(), os.path.join(DISC, 'English', 'data', f))
              for f in os.listdir(os.path.join(DISC, 'English', 'data'))]
     plan += [('DATA\\' + f.upper(), os.path.join(DISC, 'ChineseTaiwan', 'data', f))
@@ -105,8 +110,10 @@ def main():
         sys.exit('missing, the folder would not be complete: ' + ', '.join(missing))
     for src, name in OURS:
         dst = os.path.join(out, name)
-        if not name.endswith('.ini') or not os.path.isfile(dst):
-            shutil.copy2(src, dst)
+        if name.endswith('.ini') and os.path.isfile(dst):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
     print(f'{out}: {stats["copied"]} files copied, {stats["same"]} unchanged')
 
 

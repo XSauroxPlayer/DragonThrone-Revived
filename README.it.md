@@ -7,11 +7,11 @@
 ![La prima missione dei Wu](docs/screenshot.png)
 
 **Dragon Throne: Battle of Red Cliffs** (Object Software, pubblicato da Strategy First nel 2002), il seguito
-strategico in tempo reale di Fate of the Dragon (*I Tre Regni*), su Windows 10 e 11 in inglese, in italiano o in
-cinese tradizionale. Sul Windows di oggi il gioco si ferma ai controlli di DirectX e del CD, Windows stesso chiede per lui i
-diritti di amministratore, le sue schermate DirectDraw a 16 bit da 640x480 a 1024x768 non sono più offerte e i suoi
-filmati Indeo 5 non hanno più il codec. Questo progetto gli dà un suo `ddraw.dll`, che risolve tutto senza installare
-niente.
+strategico in tempo reale di Fate of the Dragon (*I Tre Regni*), su Windows 10 e 11 in inglese, italiano, francese,
+tedesco, spagnolo, polacco, russo o cinese tradizionale. Sul Windows di oggi il gioco si ferma ai controlli di
+DirectX e del CD, Windows stesso chiede per lui i diritti di amministratore, le sue schermate DirectDraw a 16 bit da
+640x480 a 1024x768 non sono più offerte e i suoi filmati Indeo 5 non hanno più il codec. Questo progetto gli dà un
+suo `ddraw.dll`, che risolve tutto senza installare niente.
 
 I file del gioco restano quelli originali. La correzione è una DLL accanto a loro, un piccolo launcher e un file di
 impostazioni.
@@ -19,7 +19,7 @@ impostazioni.
 ## Giocare
 
 1. Scarica `DragonThrone-Revived.zip` dalla pagina [Releases](../../releases) e scompattalo.
-2. Avvia `Dragon Throne\DragonThrone.exe` e scegli **English**, **Italiano** o **繁體中文** (cinese tradizionale).
+2. Avvia `Dragon Throne\DragonThrone.exe` e scegli la lingua.
 
 Non serve installare niente, montare immagini o avere il CD. Spunta "Don't ask again" per saltare la scelta;
 `DragonThrone.exe --ask` la fa tornare.
@@ -56,9 +56,13 @@ nella cartella.
 - **Registro.** Il gioco leggeva percorso d'installazione e lingua da `HKLM`. La DLL risponde da sé a quelle letture, e
   quello che il gioco scrive va in `[registry]` di `DragonThrone.ini`. Nel registro di Windows non viene scritto
   niente.
-- **Lingue.** Il disco ha i testi in inglese e in cinese tradizionale (voci e filmati sono gli stessi). I testi
-  italiani dell'edizione italiana vengono dalla sua edizione digitale di oggi, che usa gli stessi file. Sono tutti e
-  tre nella cartella e il launcher ne sceglie uno.
+- **Lingue.** Il disco ha i testi in inglese e in cinese tradizionale (voci e filmati sono gli stessi). I testi in
+  italiano, francese, tedesco, spagnolo, polacco e russo, con i font che servono a polacco e russo, vengono
+  dall'edizione digitale di oggi del gioco, che usa gli stessi file. Sono tutti nella cartella e il launcher ne
+  sceglie uno. La DLL dà al gioco l'edizione Strategy First, come fa l'edizione digitale: senza, il menu principale
+  di ogni lingua tranne inglese e cinese mostrava il titolo cinese sopra il nastro "Battle of Red Cliffs". Come
+  nell'edizione digitale, i testi spagnoli mostrano ń al posto di ñ (le lettere sono passate per la code page
+  polacca, e il gioco disegna solo i caratteri elencati nelle sue tabelle dei testi).
 
 ## Impostazioni
 
@@ -66,7 +70,7 @@ nella cartella.
 
 | Sezione | Chiave | Valori (predefinito per primo) | Effetto |
 | --- | --- | --- | --- |
-| `[game]` | `language` | `en`, `it`, `zh` | la lingua (la scrive il launcher) |
+| `[game]` | `language` | `en`, `it`, `fr`, `de`, `es`, `pl`, `ru`, `zh` | la lingua (la scrive il launcher) |
 | `[launcher]` | `ask` | `1`, `0` | il launcher chiede la lingua a ogni avvio |
 | `[display]` | `mode` | `fullscreen`, `window` | fullscreen è una finestra senza bordi grande quanto il monitor |
 | `[display]` | `filter` | `sharp`, `smooth`, `nearest` | ingrandimento: pixel netti e uniformi, bilineare, o semplice ripetizione dei pixel |
@@ -85,8 +89,10 @@ repository:
   InstallShield 6 con `tools\is6cab.py`. Vedi `NOTES.md` per cosa viene da dove.
 - `deps\Ir50_32.dll`: il codec video Indeo 5.04, che molti giochi dell'epoca avevano sui loro dischi. Lo zip della
   release lo contiene, così il gioco funziona senza installare altro; la build si ferma se manca.
-- `deps\italian\Italian.tib`, `Italian.txd`, `Italian.txs`: i testi italiani, dalla cartella `DATA` di una copia
-  digitale installata del gioco (Epic Games Store). La build si ferma se mancano.
+- `deps\epic\`: da una copia digitale installata del gioco (Epic Games Store). `text\`: i file `.tib`, `.txd` e
+  `.txs` di italiano, francese, tedesco, spagnolo, polacco e russo dalla sua cartella `DATA`, con il nome in
+  maiuscolo (`ITALIAN.TIB`...); `fonts-base\` e `fonts-russian\`: i tre file `.fnt` dentro i suoi
+  `base.zoomplatform` e `russian.zoomplatform` (archivi zip). La build si ferma se ne manca uno.
 
 ```
 powershell -ExecutionPolicy Bypass -File tools/make_dist.ps1
@@ -120,7 +126,8 @@ fuoco. Variabili d'ambiente lette da `ddraw.dll`:
 
 | Variabile | Effetto |
 | --- | --- |
-| `DT_LANGUAGE=en\|it\|zh` | lingua, sostituisce `[game] language` |
+| `DT_LANGUAGE=en\|it\|fr\|de\|es\|pl\|ru\|zh` | lingua, sostituisce `[game] language` |
+| `DT_FONTS=disc\|BASE\|RUSSIAN` | set di font (`DATA\`, `DATA\BASE\`, `DATA\RUSSIAN\`) al posto di quello della lingua |
 | `DT_MODE=window\|fullscreen` | sostituisce `[display] mode` |
 | `DT_CAPTURE=0\|1` | sostituisce `[mouse] capture` |
 | `DT_LOG_LEVEL=n` | livello del log, sostituisce `[debug] log`; 2 aggiunge statistiche dello schermo ogni 2 s |

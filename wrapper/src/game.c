@@ -4,9 +4,12 @@
      Expansion\1.00.000: Language, InstallType, Path) and MFC keeps its profile in HKCU. Every key the game opens or
      creates is virtual: the install values come from our ini ([game] language) and the game folder, anything else
      the game writes goes to [registry] of DragonThrone.ini. Windows' registry is never touched.
-   - Languages: English, Traditional Chinese or Italian. Only the text differs (DATA\ENGLISH.*, DATA\CHINESETAIWAN.*
-     and DATA\ITALIAN.*, side by side in DATA\): the registry value Language picks it (the exe knows ITALIAN, index
-     17). Voices and movies are the same for all; the movies have no subtitles in this game.
+   - Languages: English, Traditional Chinese (the disc), Italian, French, German, Spanish, Polish, Russian (the
+     current digital edition). Only the text differs (DATA\<LANGUAGE>.TIB/.TXD/.TXS side by side): the registry value
+     Language picks it (the exe's table knows all of them). Polish and Russian text are single-byte code pages stored
+     one byte per UTF-16 unit, drawn by fonts whose Latin-1 glyphs are replaced: the digital edition's fonts, in
+     DATA\BASE (Polish letters) and DATA\RUSSIAN (Cyrillic); the game's opens of DATA\*Point.fnt go there. Voices and
+     movies are the same for all; the movies have no subtitles in this game.
    - DirectX check (0x471340): the game asks Windows' DirectDraw, DirectInput and Direct3D 8 for "exactly DirectX
      8.0"; it is answered "yes". CD check (0x4882a0): answers "disc found".
    - Videos: Indeo 5 (IV50), which Windows 10/11 no longer has: Ir50_32.dll next to the game is registered for this
@@ -22,18 +25,22 @@
 #include <stdlib.h>
 
 static char g_dir[MAX_PATH], g_ini[MAX_PATH]; /* g_dir without trailing backslash */
-static char g_lang[8];                       /* en, zh, it */
+static char g_lang[8];                       /* en, zh, it, fr, de, es, pl, ru */
+static char g_fonts[16];                     /* folder under DATA\ with the language's fonts, empty: DATA\ itself */
 
-static const struct { const char *code, *name; } langs[] = {
-    { "en", "ENGLISH" }, { "zh", "CHINESETAIWAN" }, { "it", "ITALIAN" },
+static const struct { const char *code, *name, *fonts; } langs[] = {
+    { "en", "ENGLISH", "" }, { "zh", "CHINESETAIWAN", "" }, { "it", "ITALIAN", "" }, { "fr", "FRENCH", "" },
+    { "de", "GERMAN", "" }, { "es", "SPANISH", "" }, { "pl", "POLISH", "BASE" }, { "ru", "RUSSIAN", "RUSSIAN" },
 };
 
-static const char *lang_name(void)
+static int lang_index(void)
 {
     for (int i = 0; i < ARRAYSIZE(langs); i++)
-        if (!lstrcmpiA(g_lang, langs[i].code)) return langs[i].name;
-    return "ENGLISH";
+        if (!lstrcmpiA(g_lang, langs[i].code)) return i;
+    return 0;
 }
+
+static const char *lang_name(void) { return langs[lang_index()].name; }
 
 /* ---- patches of the known build ---- */
 
@@ -88,9 +95,24 @@ static BOOL apply_patch(const Patch *p)
 
 static HANDLE (WINAPI *real_CreateFileA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 
+/* <dir>\16Point.fnt (20, 24) -> <dir>\<g_fonts>\16Point.fnt when the language has its own fonts */
+static LPCSTR font_path(LPCSTR name, char *buf, int size)
+{
+    const char *file = name;
+    for (const char *p = name; *p; p++)
+        if (*p == '\\' || *p == '/') file = p + 1;
+    if (!g_fonts[0] || (lstrcmpiA(file, "16Point.fnt") && lstrcmpiA(file, "20Point.fnt") &&
+                        lstrcmpiA(file, "24Point.fnt")))
+        return name;
+    _snprintf(buf, size, "%.*s%s\\%s", (int)(file - name), name, g_fonts, file);
+    return buf;
+}
+
 static HANDLE WINAPI my_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES sa, DWORD disp,
                                     DWORD flags, HANDLE tmpl)
 {
+    char font[MAX_PATH];
+    if (name) name = font_path(name, font, sizeof font);
     HANDLE h = real_CreateFileA(name, access, share, sa, disp, flags, tmpl);
     if (h == INVALID_HANDLE_VALUE) log_debug("open %s failed: %lu", name, GetLastError());
     else log_trace("open %s", name);
@@ -178,6 +200,12 @@ static BOOL value_get(const VKey *v, LPCSTR name, DWORD *type, BYTE *data, DWORD
     *type = REG_SZ;
     if (is_install_key(v) && !lstrcmpiA(n, "Language")) lstrcpyA(s, lang_name());
     else if (is_install_key(v) && !lstrcmpiA(n, "InstallType")) lstrcpyA(s, "Maximum");
+    /* Publisher picks the edition (FUN_00486fd0: LianBang, ?, Strategy First, ?): main menu logo, window title,
+       first movie. Unset, the game decides by language: English gets the Strategy First menu, Chinese its own, any
+       other language the Strategy First background with the Chinese title over the "Battle of Red Cliffs" banner
+       (FUN_00487120/FUN_00487320). The digital edition sets "Strategy First"; Chinese keeps its own menu. */
+    else if (is_install_key(v) && !lstrcmpiA(n, "Publisher") && lstrcmpiA(g_lang, "zh"))
+        lstrcpyA(s, "Strategy First");
     else if (is_install_key(v) && !lstrcmpiA(n, "Path")) lstrcpynA(s, g_dir, sizeof s);
     else if (is_install_key(v) && !lstrcmpiA(n, "Exec")) _snprintf(s, sizeof s, "\"%s\\DragonThroneGame.exe\"", g_dir);
     else {
@@ -354,11 +382,15 @@ void game_init(HMODULE game, const char *dir, const char *ini)
     char v[16];
     GetPrivateProfileStringA("game", "language", "en", g_lang, sizeof g_lang, ini);
     if (GetEnvironmentVariableA("DT_LANGUAGE", v, sizeof v)) lstrcpynA(g_lang, v, sizeof g_lang);
+    lstrcpyA(g_fonts, langs[lang_index()].fonts);
+    if (GetEnvironmentVariableA("DT_FONTS", v, sizeof v)) /* disc, BASE or RUSSIAN, for comparisons */
+        lstrcpynA(g_fonts, lstrcmpiA(v, "disc") ? v : "", sizeof g_fonts);
     BYTE *base = (BYTE *)game;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
     BOOL known = nt->FileHeader.TimeDateStamp == 0x3c7dee66 && base == (BYTE *)0x400000;
     log_line("game executable time stamp 0x%08lx%s; language %s (%s)", nt->FileHeader.TimeDateStamp,
              known ? " (AdSanguo.exe 2002-02-28)" : ": unknown build, no patches", g_lang, lang_name());
+    if (g_fonts[0]) log_line("fonts from DATA\\%s", g_fonts);
     if (known)
         for (int i = 0; i < ARRAYSIZE(patches); i++) apply_patch(&patches[i]);
 

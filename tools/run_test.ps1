@@ -3,7 +3,7 @@
 # any crash from the event log, our log (ddraw_log.txt), and checks that nothing was written to the registry, the
 # Windows folder or VirtualStore.
 # Usage: pwsh -File tools/run_test.ps1 [-Seconds 30] [-Shots 3] [-Events "10:Escape;14:click 512,300"]
-#        [-Language en|zh] [-Mode 800x600] [-GameDir dist\...] [-LogLevel 2]
+#        [-Language en|it|fr|de|es|pl|ru|zh] [-Mode 800x600] [-GameDir dist\...] [-LogLevel 2]
 # Keys and clicks are posted to the game window (WM_KEYDOWN/UP, WM_LBUTTONDOWN/UP); clicks are given in the
 # coordinates of the game's screen (-Mode: the display mode it uses then) and posted where that point is shown in
 # the window. DT_TEST_INPUT=1: the game's cursor and mouse buttons follow the posted messages only, so the real
